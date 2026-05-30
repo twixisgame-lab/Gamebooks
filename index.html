@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deník dobrodružství</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="logic.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Gamebook pomocník</p>
+        <h1>Deník dobrodružství</h1>
+      </div>
+      <button class="button ghost" id="undoTopButton" type="button">Vrátit</button>
+    </header>
+
+    <nav class="tabs" aria-label="Hlavní navigace">
+      <button class="tab active" type="button" data-tab="diary">Deník</button>
+      <button class="tab" type="button" data-tab="chance">Šance</button>
+      <button class="tab" type="button" data-tab="combat">Boj</button>
+      <button class="tab" type="button" data-tab="items">Předměty</button>
+      <button class="tab" type="button" data-tab="settings">Nastavení</button>
+    </nav>
+
+    <main class="app-main">
+      <section class="tab-panel active" id="panel-diary" aria-labelledby="tab-diary">
+        <div class="summary-grid" id="summaryGrid"></div>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Start</p>
+              <h2>Nová hra</h2>
+            </div>
+            <button class="button primary" id="newGameButton" type="button">Nová hra</button>
+          </div>
+          <div class="roll-result-grid" id="newGameRolls"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Hráč</p>
+              <h2>Hodnoty</h2>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label>
+              Síla
+              <input id="strengthInput" type="number" inputmode="numeric" />
+            </label>
+            <label>
+              Život
+              <input id="currentLifeInput" type="number" inputmode="numeric" />
+            </label>
+            <label>
+              Počáteční život
+              <input id="initialLifeInput" type="number" inputmode="numeric" />
+            </label>
+            <label>
+              Peníze
+              <input id="moneyInput" type="number" inputmode="numeric" />
+            </label>
+          </div>
+
+          <div class="action-grid">
+            <button class="button" type="button" data-life-delta="-2">-2 život</button>
+            <button class="button" type="button" data-life-delta="-1">-1 život</button>
+            <button class="button" type="button" data-life-delta="1">+1 život</button>
+            <button class="button" type="button" data-life-delta="2">+2 život</button>
+            <button class="button" id="restoreLifeButton" type="button">Obnovit život</button>
+          </div>
+
+          <div class="money-tools">
+            <label>
+              Změna dukátů
+              <input id="moneyDeltaInput" type="number" inputmode="numeric" value="1" />
+            </label>
+            <button class="button" id="subtractMoneyButton" type="button">Odečíst</button>
+            <button class="button" id="addMoneyButton" type="button">Přidat</button>
+          </div>
+
+          <label class="wide-label">
+            Poznámky
+            <textarea id="notesInput" rows="6"></textarea>
+          </label>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Záznam</p>
+              <h2>Změny života</h2>
+            </div>
+          </div>
+          <div class="compact-log" id="lifeLogList"></div>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="panel-chance" aria-labelledby="tab-chance">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Tabulka</p>
+              <h2>Šance</h2>
+            </div>
+            <button class="button primary" id="randomRollButton" type="button">
+              Náhodný hod z tabulky
+            </button>
+          </div>
+
+          <div class="chance-controls">
+            <label>
+              Kontext
+              <input id="rollContextInput" type="text" value="Volný hod" />
+            </label>
+            <label class="check-label">
+              <input id="recordRollCheckbox" type="checkbox" checked />
+              Zapsat do historie
+            </label>
+          </div>
+
+          <div class="last-roll" id="lastRollBox"></div>
+          <div class="chance-table-wrap">
+            <table class="chance-table" id="chanceTable" aria-label="Tabulka šance"></table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Historie</p>
+              <h2>Hody</h2>
+            </div>
+          </div>
+          <div class="compact-log" id="rollHistoryList"></div>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="panel-combat" aria-labelledby="tab-combat">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Souboj</p>
+              <h2>Soupeř</h2>
+            </div>
+            <button class="button" id="newEnemyButton" type="button">Nový soupeř</button>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              Jméno
+              <input id="enemyNameInput" type="text" />
+            </label>
+            <label>
+              Síla soupeře
+              <input id="enemyStrengthInput" type="number" inputmode="numeric" />
+            </label>
+            <label>
+              Život soupeře
+              <input id="enemyCurrentLifeInput" type="number" inputmode="numeric" />
+            </label>
+            <label>
+              Počáteční život soupeře
+              <input id="enemyInitialLifeInput" type="number" inputmode="numeric" />
+            </label>
+          </div>
+
+          <div class="combat-actions">
+            <button class="button primary" id="normalAttackButton" type="button">Úder</button>
+            <button class="button primary alt" id="doubleAttackButton" type="button">
+              Dvojitý úder hráče
+            </button>
+            <button class="button" id="resetEnemyButton" type="button">Reset soupeře</button>
+            <button class="button danger" id="endCombatButton" type="button">Ukončit boj</button>
+          </div>
+
+          <div class="status-line" id="combatStrengthLine"></div>
+          <div class="combat-result" id="combatResultBox"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Záznam</p>
+              <h2>Průběh boje</h2>
+            </div>
+          </div>
+          <div class="compact-log" id="combatLogList"></div>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="panel-items" aria-labelledby="tab-items">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Inventář</p>
+              <h2>Kouzelné předměty</h2>
+            </div>
+          </div>
+          <div class="inventory-status" id="inventoryStatus"></div>
+          <div class="item-list" id="itemList"></div>
+        </article>
+      </section>
+
+      <section class="tab-panel" id="panel-settings" aria-labelledby="tab-settings">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <p class="eyebrow">Data</p>
+              <h2>Export a import</h2>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button class="button primary" id="exportButton" type="button">Export hry</button>
+            <label class="file-button">
+              Import souboru
+              <input id="importFileInput" type="file" accept="application/json,.json" />
+            </label>
+          </div>
+          <textarea id="transferJsonInput" rows="10" spellcheck="false"></textarea>
+          <div class="settings-actions">
+            <button class="button" id="importButton" type="button">Import hry</button>
+            <button class="button" id="undoSettingsButton" type="button">Vrátit poslední akci</button>
+            <button class="button danger" id="resetGameButton" type="button">Reset hry</button>
+          </div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
